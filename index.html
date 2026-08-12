@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>A Little Game For You ❤️</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background: #ffe6f0;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        h1 {
+            color: #d6336c;
+            margin: 15px 10px 5px;
+            font-size: clamp(24px, 7vw, 38px);
+        }
+
+        p {
+            color: #7a2945;
+            margin: 5px 15px;
+        }
+
+        /* GAME AREA */
+
+        #game {
+            width: min(800px, 94vw);
+            height: min(500px, 55vh);
+            min-height: 350px;
+
+            margin: 15px auto;
+
+            background: #fff5f8;
+            border: 4px solid #d6336c;
+            border-radius: 20px;
+
+            position: relative;
+            overflow: hidden;
+        }
+
+        #player {
+            position: absolute;
+            font-size: clamp(30px, 9vw, 45px);
+            left: 30px;
+            top: 30px;
+
+            transition: left 0.05s linear, top 0.05s linear;
+            user-select: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: clamp(25px, 8vw, 40px);
+            user-select: none;
+
+            animation: heartbeat 1s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        /* MOBILE CONTROLS */
+
+        #controls {
+            display: grid;
+            grid-template-columns: 70px 70px 70px;
+            grid-template-rows: 70px 70px;
+            gap: 8px;
+
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .control {
+            border: none;
+            border-radius: 20px;
+
+            background: #ff8fb3;
+            color: white;
+
+            font-size: 30px;
+            font-weight: bold;
+
+            box-shadow: 0 4px 0 #d6336c;
+
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .control:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        #up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        #left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        #down {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        #right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        /* FINAL MESSAGE */
+
+        #message {
+            display: none;
+
+            position: absolute;
+            inset: 0;
+
+            background: rgba(255, 230, 240, 0.97);
+
+            align-items: center;
+            justify-content: center;
+
+            flex-direction: column;
+
+            padding: 25px;
+        }
+
+        #message h2 {
+            color: #d6336c;
+            font-size: clamp(26px, 8vw, 40px);
+        }
+
+        #message p {
+            font-size: clamp(16px, 5vw, 22px);
+            line-height: 1.5;
+            max-width: 500px;
+        }
+
+        /* SMALL PHONES */
+
+        @media (max-height: 700px) {
+            #game {
+                height: 45vh;
+                min-height: 280px;
+            }
+
+            #controls {
+                grid-template-columns: 55px 55px 55px;
+                grid-template-rows: 55px 55px;
+            }
+
+            .control {
+                font-size: 24px;
+                border-radius: 15px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <h1>A tiny game for you ❤️</h1>
+
+    <p>Collect all the hearts! 💕</p>
+
+
+    <!-- GAME -->
+
+    <div id="game">
+
+        <div id="player">🐱</div>
+
+
+        <div class="heart" style="left: 25%; top: 20%;">❤️</div>
+
+        <div class="heart" style="left: 60%; top: 25%;">❤️</div>
+
+        <div class="heart" style="left: 40%; top: 65%;">❤️</div>
+
+        <div class="heart" style="left: 80%; top: 75%;">❤️</div>
+
+
+        <!-- FINAL MESSAGE -->
+
+        <div id="message">
+
+            <h2>You found them all! 💕</h2>
+
+            <p>
+                Just like you found all these hearts,
+                somehow you found your way into mine too. ❤️
+            </p>
+
+            <p>
+                I love you, BABY. 🥰
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- PHONE CONTROLS -->
+
+    <div id="controls">
+
+        <button class="control" id="up">⬆️</button>
+
+        <button class="control" id="left">⬅️</button>
+
+        <button class="control" id="down">⬇️</button>
+
+        <button class="control" id="right">➡️</button>
+
+    </div>
+
+
+<script>
+
+    const player = document.getElementById("player");
+    const hearts = document.querySelectorAll(".heart");
+    const message = document.getElementById("message");
+    const game = document.getElementById("game");
+
+
+    let x = 30;
+    let y = 30;
+
+    const speed = 10;
+
+
+    /*
+        MOVE PLAYER
+    */
+
+    function move(direction) {
+
+        if (direction === "up") {
+            y -= speed;
+        }
+
+        if (direction === "down") {
+            y += speed;
+        }
+
+        if (direction === "left") {
+            x -= speed;
+        }
+
+        if (direction === "right") {
+            x += speed;
+        }
+
+
+        /*
+            Keep player inside game
+        */
+
+        const maxX = game.clientWidth - player.offsetWidth;
+        const maxY = game.clientHeight - player.offsetHeight;
+
+
+        x = Math.max(0, Math.min(x, maxX));
+        y = Math.max(0, Math.min(y, maxY));
+
+
+        player.style.left = x + "px";
+        player.style.top = y + "px";
+
+
+        checkHearts();
+
+    }
+
+
+    /*
+        KEYBOARD CONTROLS
+        Works on PC
+    */
+
+    document.addEventListener("keydown", function(event) {
+
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+            move("up");
+        }
+
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            move("down");
+        }
+
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            move("left");
+        }
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            move("right");
+        }
+
+    });
+
+
+    /*
+        PHONE BUTTONS
+    */
+
+    document.getElementById("up").addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        move("up");
+    });
+
+
+    document.getElementById("down").addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        move("down");
+    });
+
+
+    document.getElementById("left").addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        move("left");
+    });
+
+
+    document.getElementById("right").addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        move("right");
+    });
+
+
+    /*
+        CHECK IF PLAYER COLLECTED HEARTS
+    */
+
+    function checkHearts() {
+
+        hearts.forEach(function(heart) {
+
+            if (heart.dataset.collected === "true") {
+                return;
+            }
+
+
+            const playerRect = player.getBoundingClientRect();
+            const heartRect = heart.getBoundingClientRect();
+
+
+            const playerCenterX =
+                playerRect.left + playerRect.width / 2;
+
+            const playerCenterY =
+                playerRect.top + playerRect.height / 2;
+
+
+            const heartCenterX =
+                heartRect.left + heartRect.width / 2;
+
+            const heartCenterY =
+                heartRect.top + heartRect.height / 2;
+
+
+            const distance = Math.sqrt(
+
+                Math.pow(
+                    playerCenterX - heartCenterX,
+                    2
+                )
+
+                +
+
+                Math.pow(
+                    playerCenterY - heartCenterY,
+                    2
+                )
+
+            );
+
+
+            /*
+                Heart collected!
+            */
+
+            if (distance < 45) {
+
+                heart.style.display = "none";
+
+                heart.dataset.collected = "true";
+
+            }
+
+        });
+
+
+        /*
+            Check if ALL hearts were collected
+        */
+
+        const remaining = [...hearts].filter(
+            heart => heart.dataset.collected !== "true"
+        );
+
+
+        if (remaining.length === 0) {
+
+            setTimeout(function() {
+
+                message.style.display = "flex";
+
+            }, 300);
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
